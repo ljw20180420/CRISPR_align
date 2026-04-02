@@ -38,6 +38,16 @@ getRefAndAlign()
     gawk -f correct_micro_homology.awk -- ${ref_path}/$refFile $PAM1 $PAM2 |
     sed 'N;N;s/\n/\t/g' |
     sort -k2,2nr |
+    awk -F $'\t' '
+        {
+            for (i = 1; i < NF - 2; ++i) {
+                printf("%s\t", $i)
+            }
+            for (i = NF - 2; i <= NF; ++i) {
+                printf("%s\n", $i)
+            }
+        }
+    ' |
     gzip >${alg_path}/$fqFile.alg.gz
 }
 export -f getRefAndAlign

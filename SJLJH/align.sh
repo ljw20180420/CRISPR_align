@@ -29,7 +29,26 @@ getRefAndAlign()
     else
         PAM2="CCN"
     fi
-    zcat ${data_path}/$fqFile.gz | sed -n '2~4p' | sort | uniq -c | awk -v OFS="\t" '{print $2, $1, 0}' | rearrangement 3<${ref_path}/$refFile -s0 $s0 -s1 $s1 -s2 $s2 -u $u -v $v -ru $ru -rv $rv -qu $qu -qv $qv | gawk -f correct_micro_homology.awk -- ${ref_path}/$refFile $PAM1 $PAM2 | sed 'N;N;s/\n/\t/g' | sort -k2,2nr | gzip >${alg_path}/$fqFile.alg.gz
+    zcat ${data_path}/$fqFile.gz |
+    sed -n '2~4p' |
+    sort |
+    uniq -c |
+    awk -v OFS="\t" '{print $2, $1, 0}' |
+    rearrangement 3<${ref_path}/$refFile -s0 $s0 -s1 $s1 -s2 $s2 -u $u -v $v -ru $ru -rv $rv -qu $qu -qv $qv |
+    gawk -f correct_micro_homology.awk -- ${ref_path}/$refFile $PAM1 $PAM2 |
+    sed 'N;N;s/\n/\t/g' |
+    sort -k2,2nr |
+    awk -F $'\t' '
+        {
+            for (i = 1; i < NF - 2; ++i) {
+                printf("%s\t", $i)
+            }
+            for (i = NF - 2; i <= NF; ++i) {
+                printf("%s\n", $i)
+            }
+        }
+    ' |
+    gzip >${alg_path}/$fqFile.alg.gz
 }
 export -f getRefAndAlign
 
